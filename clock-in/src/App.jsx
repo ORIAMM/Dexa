@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
-import Login from './Component/Login Page/Login'
 import Page from './Component/Login Page/Page'
+import DashboardPage from './Component/Dashboard Page/DashboardPage'
+import { Route, Routes } from "react-router" 
 
 function App() {
   return (
     <div className="App">
-      <Page />
+      <Routes>
+        <Route path="/" element={<Page/>}/>
+        <Route path="/dashboard" element={<DashboardPage/>}/>
+      </Routes>
     </div>
   )
 }

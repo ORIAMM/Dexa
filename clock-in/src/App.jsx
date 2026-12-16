@@ -8,6 +8,7 @@ function App() {
   return (
     <div className="App">
       <Routes>
+        // Ganti / dashboard nanti
         <Route path="/" element={<Page/>}/>
         <Route path="/dashboard" element={<DashboardPage/>}/>
       </Routes>

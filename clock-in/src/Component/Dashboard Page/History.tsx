@@ -1,6 +1,10 @@
-import React from 'react'
+type AttendanceRecord = {
+  id: number
+  date: string
+  time: string
+}
 
-const attendanceHistory = [
+const attendanceHistory: AttendanceRecord[] = [
     { id: 1, date: "16 Desember", time: "08.05 – 17.02" },
     { id: 2, date: "15 Desember", time: "07.58 – 17.00" },
     { id: 3, date: "14 Desember", time: "08.01 – 17.04" },

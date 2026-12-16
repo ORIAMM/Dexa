@@ -1,6 +1,12 @@
-import React from 'react'
+import type { MouseEventHandler, ReactNode } from 'react'
 
-export default function Button({children, variant="solid", onClick}) {
+type ButtonProps = {
+  children: ReactNode
+  variant?: 'solid' | 'outline'
+  onClick?: MouseEventHandler<HTMLButtonElement>
+}
+
+export default function Button({ children, variant = 'solid', onClick }: ButtonProps) {
   const style = variant ==="outline"
     ? "border-background-login bg-white text-black"
     : "border-transparent bg-background-login text-white";

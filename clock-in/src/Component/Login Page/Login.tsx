@@ -1,12 +1,12 @@
-import React from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { useNavigate } from "react-router";
 
 export default function Login() {
-  const dialogRef = React.useRef(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
-  const [error, setError] = React.useState(null);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(event) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const email = data.get("email");
@@ -14,17 +14,18 @@ export default function Login() {
 
     if (email !== "demo@clockin.test" || password !== "demo123") {
       setError("Email atau password salah.");
-    return;
+      return;
     }
-  dialogRef.current.close();
-  navigate("/dashboard");
+
+    dialogRef.current?.close();
+    navigate("/dashboard");
   }
   
   return (
     <>
     <button 
       type="button"
-      onClick={() => dialogRef.current.showModal()}
+      onClick={() => dialogRef.current?.showModal()}
       className="mt-6 rounded-lg bg-white px-5 py-2 font-semibold text-red-700"
     >
       Login
@@ -61,10 +62,12 @@ export default function Login() {
             />
           </label>
 
+          {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => dialogRef.current.close()}
+              onClick={() => dialogRef.current?.close()}
               className="rounded-md border border-slate-400 px-4 py-2"
             >
               Batal

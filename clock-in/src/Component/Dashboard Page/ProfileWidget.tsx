@@ -1,12 +1,16 @@
-import React from 'react'
-import defaulAvatar from '../../assets/DefaultAvatar.png'
+import defaultAvatar from '../../assets/DefaultAvatar.png'
 
 // masih place holder, nanti diganti sama data dari backend
-export default function ProfileWidget({name = "nama", photoUrl}) {
+type ProfileWidgetProps = {
+  name?: string
+  photoUrl?: string | null
+}
+
+export default function ProfileWidget({ name = "nama", photoUrl }: ProfileWidgetProps) {
   return (
     <div className="bg-background-login rounded-lg shadow-md px-7 w-full h-30 flex items-center gap-7">
         <img 
-        src={photoUrl || defaulAvatar}
+        src={photoUrl || defaultAvatar}
         alt="Profile"
         className="size-14 shrink-0 rounded object-contain">
         </img>

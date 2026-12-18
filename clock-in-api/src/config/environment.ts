@@ -6,6 +6,7 @@ export interface Environment {
   MYSQL_DATABASE: string;
   MYSQL_USER: string;
   MYSQL_PASSWORD: string;
+  SESSION_SECRET: string;
 }
 
 function requiredString(env: Record<string, unknown>, key: string): string {
@@ -40,5 +41,6 @@ export function validateEnvironment(env: Record<string, unknown>): Environment {
     MYSQL_DATABASE: requiredString(env, 'MYSQL_DATABASE'),
     MYSQL_USER: requiredString(env, 'MYSQL_USER'),
     MYSQL_PASSWORD: requiredString(env, 'MYSQL_PASSWORD'),
+    SESSION_SECRET: requiredString(env, 'SESSION_SECRET'),
   };
 }

@@ -30,13 +30,13 @@
   @media (max-width: 1024px) {
     font-size: 16px;
   }
---background-main: #e0dede;
---background-login: #d40000;
+--white-primary: #dfdfdf;
+--red-primary: #8d2b2b;
 }
 
 @theme inline{
-  --color-background: var(--background-main);
-  --color-background-login: var(--background-login);
+  --color-primary: var(--white-primary);
+  --color-accent: var(--red-primary);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -73,6 +73,11 @@ body {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+}
+
+#root:has(.login-page) {
+  width: 100%;
+  border-inline: 0;
 }
 
 h1,

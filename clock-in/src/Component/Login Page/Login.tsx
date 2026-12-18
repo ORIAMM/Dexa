@@ -1,86 +1,88 @@
-import { useRef, useState, type SubmitEvent } from 'react';
-import { useNavigate } from "react-router";
+import { useState, type SubmitEvent } from 'react';
+import { useNavigate } from 'react-router';
+import { apiFetch } from '../../lib/api';
 
 export default function Login() {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError(null);
+
     const data = new FormData(event.currentTarget);
-    const email = data.get("email");
-    const password = data.get("password");
+    const email = String(data.get('email') ?? '').trim();
+    const password = String(data.get('password') ?? '');
 
-    if (email !== "demo@clockin.test" || password !== "demo123") {
-      setError("Email atau password salah.");
-      return;
+    try {
+      const response = await apiFetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (response.status === 401) {
+        setError('Email atau password salah.');
+        return;
+      }
+
+      if (!response.ok) {
+        setError(`Login gagal (HTTP ${response.status}).`);
+        return;
+      }
+
+      navigate('/dashboard', { replace: true });
+    } catch {
+      setError('Tidak dapat terhubung ke server.');
     }
-
-    dialogRef.current?.close();
-    navigate("/dashboard");
   }
-  
+
   return (
-    <>
-    <button 
-      type="button"
-      onClick={() => dialogRef.current?.showModal()}
-      className="mt-6 rounded-lg bg-white px-5 py-2 font-semibold text-red-700"
-    >
-      Login
-    </button>
-    <dialog
-      ref={dialogRef}
+    <section
       aria-labelledby="login-title"
-      className="fixed inset-0 m-auto h-fit w-[90%] max-w-sm rounded-xl
-                   bg-white p-6 text-left text-slate-900 shadow-xl
-                   backdrop:bg-black/60 dark:bg-slate-900 dark:text-white"
+      className="w-full max-w-[420px] rounded-2xl bg-accent px-7 py-8 text-primary sm:px-12"
     >
-     <h2 id="login-title">Login</h2>
+      <h1
+        id="login-title"
+        className="m-0! text-center text-3xl! font-medium! tracking-normal! text-primary! sm:text-4xl!"
+      >
+        Clock In
+      </h1>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <label className="block">
-            Email
-            <input
-              type="email"
-              name="email"
-              autoComplete="email"
-              required
-              className="mt-1 block w-full rounded-md border border-slate-400 px-3 py-2"
-            />
-          </label>
+      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6 sm:mt-10 sm:gap-8">
+        <label className="block">
+          <span className="sr-only">Email</span>
+          <input
+            type="email"
+            name="email"
+            autoComplete="email"
+            placeholder="Email"
+            required
+            className="h-14 w-full bg-primary px-4 text-base text-neutral-900 placeholder:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-16"
+          />
+        </label>
 
-          <label className="block">
-            Password
-            <input
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              required
-              className="mt-1 block w-full rounded-md border border-slate-400 px-3 py-2"
-            />
-          </label>
+        <label className="block">
+          <span className="sr-only">Password</span>
+          <input
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            placeholder="Password"
+            required
+            className="h-14 w-full bg-primary px-4 text-base text-neutral-900 placeholder:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-16"
+          />
+        </label>
 
-          {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        {error && <p role="alert" className="text-left text-sm text-primary">{error}</p>}
 
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              className="rounded-md border border-slate-400 px-4 py-2"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              className="rounded-md bg-red-700 px-4 py-2 text-white"
-            >
-              Masuk
-            </button>
-          </div>
-        </form>
-    </dialog>
-    </>
-  )
+        <button
+          type="submit"
+          className="min-h-11 self-center rounded-lg border border-primary px-8 py-2 text-base font-semibold text-primary hover:bg-primary hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          Masuk
+        </button>
+      </form>
+    </section>
+  );
 }

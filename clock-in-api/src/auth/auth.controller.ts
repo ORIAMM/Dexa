@@ -1,9 +1,10 @@
 import {
-    Body, Controller, HttpCode, HttpStatus, Post, Req, UsePipes, ValidationPipe,
+    Body, Controller, Get, Header, HttpCode, HttpStatus, Post, Req, UsePipes, ValidationPipe, UseGuards
 } from '@nestjs/common';
 import { IsEmail, IsString, Length, MaxLength } from 'class-validator';
 import { AuthService } from './auth.service';
 import type { Request } from 'express';
+import { SessionGuard, type AuthenticatedRequest } from './session.guard';
 
 class LoginDto {
     @IsEmail()
@@ -35,5 +36,12 @@ export class AuthController {
         });
 
         return user;
+    }
+
+    @Get('me')
+    @Header('Cache-Control', 'no-store')
+    @UseGuards(SessionGuard)
+    async me(@Req() req: AuthenticatedRequest) {
+        return req.currentUser;
     }
 }

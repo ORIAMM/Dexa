@@ -40,16 +40,18 @@ export default function Login() {
   return (
     <section
       aria-labelledby="login-title"
-      className="w-full max-w-[420px] rounded-2xl bg-accent px-7 py-8 text-primary sm:px-12"
+      className="flex min-h-[500px] w-full max-w-[340px] flex-col rounded-lg bg-accent text-primary shadow-sm"
     >
-      <h1
-        id="login-title"
-        className="m-0! text-center text-3xl! font-medium! tracking-normal! text-primary! sm:text-4xl!"
-      >
-        Clock In
-      </h1>
+      <header className="flex min-h-[148px] items-center justify-center border-b border-primary/25 px-6 py-8">
+        <h1
+          id="login-title"
+          className="m-0! text-center text-[24px]! font-semibold! tracking-normal! text-primary!"
+        >
+          Clock In
+        </h1>
+      </header>
 
-      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6 sm:mt-10 sm:gap-8">
+      <form onSubmit={handleSubmit} className="flex flex-1 flex-col justify-center gap-4 px-6 py-10">
         <label className="block">
           <span className="sr-only">Email</span>
           <input
@@ -58,7 +60,7 @@ export default function Login() {
             autoComplete="email"
             placeholder="Email"
             required
-            className="h-14 w-full bg-primary px-4 text-base text-neutral-900 placeholder:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-16"
+            className="min-h-11 w-full rounded-md bg-primary px-3 py-2 text-base text-neutral-900 placeholder:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
         </label>
 
@@ -70,15 +72,15 @@ export default function Login() {
             autoComplete="current-password"
             placeholder="Password"
             required
-            className="h-14 w-full bg-primary px-4 text-base text-neutral-900 placeholder:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-16"
+            className="min-h-11 w-full rounded-md bg-primary px-3 py-2 text-base text-neutral-900 placeholder:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
         </label>
 
-        {error && <p role="alert" className="text-left text-sm text-primary">{error}</p>}
+        {error && <p role="alert" className="rounded-sm border-l-2 border-primary bg-primary/10 px-3 py-2 text-left text-[14px] text-primary">{error}</p>}
 
         <button
           type="submit"
-          className="min-h-11 self-center rounded-lg border border-primary px-8 py-2 text-base font-semibold text-primary hover:bg-primary hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="mt-4 min-h-11 w-full rounded-md bg-primary px-4 py-2 text-[14px] font-semibold text-accent hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Masuk
         </button>

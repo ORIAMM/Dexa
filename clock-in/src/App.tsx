@@ -2,6 +2,7 @@ import './App.css'
 import Page from './Component/Login Page/Page'
 import DashboardPage from './Component/Dashboard Page/DashboardPage'
 import { Navigate, Route, Routes } from "react-router" 
+import RequireAuth from './Component/Auth/RequireAuth'
 
 function App() {
   return (
@@ -9,7 +10,10 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Page/>}/>
-        <Route path="/dashboard" element={<DashboardPage/>}/>
+
+        <Route element={<RequireAuth/>}>
+          <Route path="/dashboard" element={<DashboardPage/>}/>
+        </Route>
       </Routes>
     </div>
   )

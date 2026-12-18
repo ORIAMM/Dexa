@@ -1,27 +1,33 @@
-import defaultAvatar from '../../assets/DefaultAvatar.png'
+import defaultAvatar from '../../assets/DefaultAvatar.png';
+import type { AuthUser } from '../Auth/RequireAuth';
 
-// masih place holder, nanti diganti sama data dari backend
 type ProfileWidgetProps = {
-  name?: string
-  photoUrl?: string | null
-}
+  name?: string;
+  email?: string;
+  photoUrl?: string | null;
+  role?: AuthUser['role'];
+};
 
-export default function ProfileWidget({ name = "nama", photoUrl }: ProfileWidgetProps) {
+export default function ProfileWidget({
+  name,
+  email,
+  photoUrl,
+  role = 'employee',
+}: ProfileWidgetProps) {
   return (
-    <div className="bg-background-login rounded-lg shadow-md px-7 w-full h-30 flex items-center gap-7">
-        <img 
+    <section aria-label="Profil pengguna" className="flex min-w-0 items-center gap-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5">
+      <img
         src={photoUrl || defaultAvatar}
-        alt="Profile"
-        className="size-14 shrink-0 rounded object-contain">
-        </img>
-        <div className= "flex flex-col text-left">
-            <span className="text-2xl font-bold leading-tight text-white">
-                Employee
-            </span>
-            <span className="text-2sm font-medium leading-tight text-white">
-                {name}
-            </span>
-        </div>
-    </div>
-  )
+        alt=""
+        className="size-12 shrink-0 rounded-full bg-neutral-100 object-contain sm:size-14"
+      />
+
+      <div className="min-w-0 flex-1">
+        <p className="wrap-break-word text-base font-semibold text-neutral-900">{name || email || 'Nama pengguna'}</p>
+        <p className="mt-1 text-sm text-neutral-500">
+          {role === 'supervisor' ? 'Supervisor' : 'Employee'}
+        </p>
+      </div>
+    </section>
+  );
 }

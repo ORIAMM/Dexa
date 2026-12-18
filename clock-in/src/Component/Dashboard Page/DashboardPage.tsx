@@ -1,38 +1,31 @@
-import ProfileWidget from './ProfileWidget'
-import Button from './Button'
-import History from './History'
+import { useOutletContext } from 'react-router';
+import type { AuthUser } from '../Auth/RequireAuth';
+import ProfileWidget from './ProfileWidget';
+import AttendanceStatus from './AttendanceStatus';
+import History from './History';
 
 function handleCheckIn() {
-  console.log("Check in diklik");
+  console.log('Check in diklik');
 }
 
 function handleCheckOut() {
-  console.log("Check out diklik");
+  console.log('Check out diklik');
 }
 
 export default function DashboardPage() {
+  const user = useOutletContext<AuthUser>();
+
   return (
-    <div className="bg-background min-h-dvh w-full flex items-center flex-col">
-      <div className="self-start">
-        <h1 className="text-black! text-4xl! font-bold! pt-2! text-left pl-6">
-          Dashboard
-        </h1>
-      </div>
+    <>
+      <h1 className="m-0! text-2xl! font-semibold! tracking-tight! text-accent! sm:text-3xl!">
+        Dashboard
+      </h1>
 
-      <div className="w-full px-6">
-        <ProfileWidget />
-      </div>
+      <ProfileWidget email={user.email} role={user.role} />
 
-      <div className="grid w-full grid-cols-2 gap-12 pt-9 px-6">
-        <Button onClick={handleCheckIn}>Check In</Button>
-        <Button variant="outline" onClick={handleCheckOut}>Check Out</Button>
-      </div>
+      <AttendanceStatus onCheckIn={handleCheckIn} onCheckOut={handleCheckOut} />
 
-      <div className="w-full mt-auto">
       <History />
-      </div>
-
-    </div>
-  )
+    </>
+  );
 }
-

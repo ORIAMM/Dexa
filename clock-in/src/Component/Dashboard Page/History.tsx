@@ -20,7 +20,6 @@ export default function History() {
         <h2 id="attendance-history" className="m-0! text-lg! font-semibold! tracking-normal! text-accent!">
           Attendance History
         </h2>
-        <span className="text-xs text-neutral-500">Data contoh</span>
       </div>
 
       <ul className="mt-4 grid max-h-[420px] content-start gap-2 overflow-y-auto">

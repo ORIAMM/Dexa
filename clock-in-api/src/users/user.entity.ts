@@ -18,4 +18,22 @@ export class User {
 
   @Column({name: 'work_duration_ms', type: 'int', unsigned: true, default: 28800000})
   workDurationMs!: number;
+
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  name!: string | null;
+
+  @Column({ name: 'birth_date', type: 'date', nullable: true })
+  birthDate!: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  division!: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  position!: string | null;
+
+  @Column({ name: 'work_start', type: 'time', nullable: true })
+  workStart!: string | null;
+
+  @Column({ name: 'work_end', type: 'time', nullable: true })
+  workEnd!: string | null;
 }

@@ -1,19 +1,35 @@
+import { useState } from 'react';
 import { useOutletContext } from 'react-router';
 import type { AuthUser } from '../Auth/RequireAuth';
+import { submitAttendance } from '../../lib/attendance';
+import type { AttendanceAction } from '../../lib/attendance';
+import useAttendanceHistory from '../../hooks/useAttendanceHistory';
 import ProfileWidget from './ProfileWidget';
 import AttendanceStatus from './AttendanceStatus';
 import History from './History';
 
-function handleCheckIn() {
-  console.log('Check in diklik');
-}
-
-function handleCheckOut() {
-  console.log('Check out diklik');
-}
-
 export default function DashboardPage() {
   const user = useOutletContext<AuthUser>();
+  const history = useAttendanceHistory(user.id);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  async function handleAttendance(action: AttendanceAction) {
+    if (busy || history.status !== 'ready') return;
+
+    setBusy(true);
+    setActionError(null);
+
+    try {
+      await submitAttendance(action);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to update attendance.');
+    } finally {
+      // Re-read the database even after a failed request in case the status changed.
+      history.refresh();
+      setBusy(false);
+    }
+  }
 
   return (
     <>
@@ -23,9 +39,24 @@ export default function DashboardPage() {
 
       <ProfileWidget email={user.email} role={user.role} />
 
-      <AttendanceStatus onCheckIn={handleCheckIn} onCheckOut={handleCheckOut} />
+      <AttendanceStatus
+        records={history.records}
+        status={history.status}
+        busy={busy}
+        onCheckIn={() => void handleAttendance('check-in')}
+        onCheckOut={() => void handleAttendance('check-out')}
+      />
 
-      <History />
+      {(actionError || history.error) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+          <span>{history.error ?? actionError}</span>
+          {history.status === 'error' && (
+            <button type="button" onClick={history.refresh} className="font-semibold underline underline-offset-2">Retry</button>
+          )}
+        </div>
+      )}
+
+      <History records={history.records} status={history.status} />
     </>
   );
 }

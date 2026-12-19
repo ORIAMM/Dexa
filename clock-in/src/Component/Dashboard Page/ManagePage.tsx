@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, NavLink, Outlet, useOutletContext } from 'react-router';
+import { Navigate, NavLink, Outlet, useMatch, useOutletContext } from 'react-router';
 import type { AuthUser } from '../Auth/RequireAuth';
 import { sampleEmployees } from '../Manage Page/manageData';
 import type { ManageContext, NewEmployee } from '../Manage Page/manageData';
@@ -13,6 +13,7 @@ const menu = [
 export default function ManagePage() {
   const user = useOutletContext<AuthUser>();
   const [employees, setEmployees] = useState(sampleEmployees);
+  const attendancePage = useMatch('/manage/attendances');
 
   if (user.role !== 'supervisor') {
     return <Navigate to="/dashboard" replace />;
@@ -33,9 +34,11 @@ export default function ManagePage() {
         <h1 className="m-0! text-2xl! font-semibold! tracking-tight! text-accent! sm:text-3xl!">
           Manage
         </h1>
-        <span className="rounded-md border border-neutral-200 bg-white px-3 py-1 text-xs text-neutral-600">
-          Mode demo · Data contoh
-        </span>
+        {!attendancePage && (
+          <span className="rounded-md border border-neutral-200 bg-white px-3 py-1 text-xs text-neutral-600">
+            Mode demo · Data contoh
+          </span>
+        )}
       </div>
 
       <nav aria-label="Menu Manage" className="flex w-full gap-1 rounded-lg bg-neutral-200/70 p-1 sm:w-fit">

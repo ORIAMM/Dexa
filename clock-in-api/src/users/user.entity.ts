@@ -15,4 +15,7 @@ export class User {
 
   @Column({ type: 'enum', enum: ['employee', 'supervisor'], default: 'employee' })
   role!: UserRole;
+
+  @Column({name: 'work_duration_ms', type: 'int', unsigned: true, default: 28800000})
+  workDurationMs!: number;
 }

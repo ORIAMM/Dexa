@@ -21,4 +21,10 @@ export class Attendance {
 
     @Column({ name: 'work_duration_ms', type: 'int', unsigned: true })
     workDurationMs!: number;
+
+    @Column({ name: 'photo_data', type: 'mediumblob', nullable: true, select: false })
+    photoData!: Buffer | null;
+
+    @Column({ name: 'photo_mime_type', type: 'varchar', length: 32, nullable: true })
+    photoMimeType!: string | null;
 }

@@ -6,9 +6,13 @@ export type AttendanceRecord = {
   checkInAtMs: number;
   checkOutAtMs: number | null;
   workDurationMs: number;
+  hasPhoto: boolean;
 };
 
 export type AttendanceAction = 'check-in' | 'check-out';
+
+export const MAX_CHECK_IN_PHOTO_SIZE = 5 * 1024 * 1024;
+export const CHECK_IN_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 async function requestAttendance(path: string, options: RequestInit = {}) {
   const response = await apiFetch(path, { cache: 'no-store', ...options });
@@ -54,6 +58,7 @@ function readAttendance(value: unknown): AttendanceRecord {
     checkInAtMs: readNumber(record.checkInAtMs),
     checkOutAtMs: record.checkOutAtMs === null ? null : readNumber(record.checkOutAtMs),
     workDurationMs: readNumber(record.workDurationMs),
+    hasPhoto: record.hasPhoto === true,
   };
 }
 
@@ -69,8 +74,21 @@ export async function getAttendanceHistory(userId?: number, signal?: AbortSignal
   return records.map(readAttendance);
 }
 
-export async function submitAttendance(action: AttendanceAction) {
-  await requestAttendance(`/attendance/${action}`, { method: 'POST' });
+export async function submitAttendance(action: AttendanceAction, photo?: File) {
+  const options: RequestInit = { method: 'POST' };
+
+  if (action === 'check-in') {
+    if (!photo) throw new Error('A photo is required to check in.');
+    const data = new FormData();
+    data.append('photo', photo);
+    options.body = data;
+  }
+
+  await requestAttendance(`/attendance/${action}`, options);
+}
+
+export function attendancePhotoUrl(attendanceId: number) {
+  return `/api/attendance/${attendanceId}/photo`;
 }
 
 export function formatAttendanceDate(timestamp: number) {

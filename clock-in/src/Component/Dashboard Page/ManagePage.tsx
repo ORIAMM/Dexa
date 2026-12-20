@@ -1,8 +1,5 @@
-import { useState } from 'react';
-import { Navigate, NavLink, Outlet, useMatch, useOutletContext } from 'react-router';
+import { Navigate, NavLink, Outlet, useOutletContext } from 'react-router';
 import type { AuthUser } from '../Auth/RequireAuth';
-import { sampleEmployees } from '../Manage Page/manageData';
-import type { ManageContext, NewEmployee } from '../Manage Page/manageData';
 
 const menu = [
   { label: 'Employees', path: 'employees' },
@@ -12,34 +9,16 @@ const menu = [
 
 export default function ManagePage() {
   const user = useOutletContext<AuthUser>();
-  const [employees, setEmployees] = useState(sampleEmployees);
-  const attendancePage = useMatch('/manage/attendances');
 
   if (user.role !== 'supervisor') {
     return <Navigate to="/dashboard" replace />;
   }
 
-  function addEmployee(employee: NewEmployee) {
-    setEmployees((current) => [
-      ...current,
-      { ...employee, id: Math.max(0, ...current.map((item) => item.id)) + 1 },
-    ]);
-  }
-
-  const context: ManageContext = { employees, addEmployee };
-
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="m-0! text-2xl! font-semibold! tracking-tight! text-accent! sm:text-3xl!">
-          Manage
-        </h1>
-        {!attendancePage && (
-          <span className="rounded-md border border-neutral-200 bg-white px-3 py-1 text-xs text-neutral-600">
-            Mode demo · Data contoh
-          </span>
-        )}
-      </div>
+      <h1 className="m-0! text-2xl! font-semibold! tracking-tight! text-accent! sm:text-3xl!">
+        Manage
+      </h1>
 
       <nav aria-label="Menu Manage" className="flex w-full gap-1 rounded-lg bg-neutral-200/70 p-1 sm:w-fit">
         {menu.map((item) => (
@@ -56,7 +35,7 @@ export default function ManagePage() {
         ))}
       </nav>
 
-      <Outlet context={context} />
+      <Outlet />
     </>
   );
 }

@@ -7,13 +7,29 @@ import {
 
 import { DataSource, IsNull } from 'typeorm'; //isNull buat cari Data absensi yang belum memiliki waktu Check Out
 import { Attendance } from './attendance.entity';
-import { User } from '../users/user.entity';
+import { User, type UserRole } from '../users/user.entity';
+
+export type AttendancePhotoUpload = {
+    buffer: Buffer;
+    mimetype: string;
+};
 
 @Injectable()
 export class AttendanceService {
     constructor(private readonly dataSource: DataSource) {}
 
-    async checkIn(userId: number){
+    private toAttendanceRecord(attendance: Attendance) {
+        return {
+            id: attendance.id,
+            userId: attendance.userId,
+            checkInAtMs: attendance.checkInAtMs,
+            checkOutAtMs: attendance.checkOutAtMs,
+            workDurationMs: attendance.workDurationMs,
+            hasPhoto: Boolean(attendance.photoMimeType)
+        };
+    }
+
+    async checkIn(userId: number, photo: AttendancePhotoUpload){
         return this.dataSource.transaction(async (manager) => {
             const user = await manager.findOne(User, {
                 where: { id: userId },
@@ -36,9 +52,11 @@ export class AttendanceService {
                 checkInAtMs: String(Date.now()),
                 checkOutAtMs: null,
                 workDurationMs: user.workDurationMs,
+                photoData: photo.buffer,
+                photoMimeType: photo.mimetype,
             }); 
 
-            return manager.save(attendance);
+            return this.toAttendanceRecord(await manager.save(attendance));
 
         });
     }
@@ -69,22 +87,41 @@ export class AttendanceService {
 
             activeAttendace.checkOutAtMs = String(now);
 
-            return manager.save(activeAttendace);
+            return this.toAttendanceRecord(await manager.save(activeAttendace));
 
         });
     }
     
     async getHistoryAttendance(userId: number){
-        return this.dataSource.getRepository(Attendance).find({
+        const records = await this.dataSource.getRepository(Attendance).find({
             where: { userId },
             order: { checkInAtMs: 'DESC' },
         });
+        return records.map(record => this.toAttendanceRecord(record));
     }
 
     async getAllHistoryAttendance(){
-        return this.dataSource.getRepository(Attendance).find({
+        const records = await this.dataSource.getRepository(Attendance).find({
             order: { checkInAtMs: 'DESC' },
         });
+        return records.map(record => this.toAttendanceRecord(record));
     }
 
+    async getPhoto(attendanceId: number, userId: number, role: UserRole) {
+        const query = this.dataSource.getRepository(Attendance)
+            .createQueryBuilder('attendance')
+            .addSelect('attendance.photoData')
+            .where('attendance.id = :attendanceId', { attendanceId });
+
+        if (role !== 'supervisor') {
+            query.andWhere('attendance.userId = :userId', { userId });
+        }
+
+        const attendance = await query.getOne();
+        if (!attendance?.photoData || !attendance.photoMimeType) {
+            throw new NotFoundException('Attendance photo not found');
+        }
+
+        return { buffer: attendance.photoData, mimeType: attendance.photoMimeType };
+    }
 }

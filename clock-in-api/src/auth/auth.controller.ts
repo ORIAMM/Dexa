@@ -1,9 +1,9 @@
 import {
-    Body, Controller, Get, Header, HttpCode, HttpStatus, Post, Req, UsePipes, ValidationPipe, UseGuards
+    Body, Controller, Get, Header, HttpCode, HttpStatus, Post, Req, Res, UsePipes, ValidationPipe, UseGuards
 } from '@nestjs/common';
 import { IsEmail, IsString, Length, MaxLength } from 'class-validator';
 import { AuthService } from './auth.service';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { SessionGuard, type AuthenticatedRequest } from './session.guard';
 
 class LoginDto {
@@ -43,5 +43,19 @@ export class AuthController {
     @UseGuards(SessionGuard)
     async me(@Req() req: AuthenticatedRequest) {
         return req.currentUser;
+    }
+
+    @Post('logout')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @Header('Cache-Control', 'no-store')
+    async logout(
+        @Req() req: Request,
+        @Res({ passthrough: true }) res: Response
+    ): Promise<void> {
+        await new Promise<void>((resolve, reject) => {
+            req.session.destroy((error) => error ? reject(error) : resolve());
+        });
+
+        res.clearCookie('connect.sid', { path: '/', httpOnly: true, sameSite: 'lax' });
     }
 }

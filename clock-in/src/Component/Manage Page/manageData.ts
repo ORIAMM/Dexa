@@ -1,4 +1,4 @@
-export type NewEmployee = {
+export type EmployeeProfileInput = {
   name: string;
   email: string;
   birthDate: string;
@@ -8,16 +8,18 @@ export type NewEmployee = {
   workEnd: string;
 };
 
-export type Employee = NewEmployee & { id: number };
+export type RegisterEmployeeInput = EmployeeProfileInput & { password: string };
+export type EmployeeFormInput = EmployeeProfileInput & { password?: string };
+export type UpdateEmployeeInput = Partial<EmployeeFormInput>;
 
-export type ManageContext = {
-  employees: Employee[];
-  addEmployee: (employee: NewEmployee) => void;
+export type Employee = {
+  id: number;
+  email: string;
+  name: string | null;
+  birthDate: string | null;
+  division: string | null;
+  position: string | null;
+  workStart: string | null;
+  workEnd: string | null;
+  workDurationMs: number;
 };
-
-export const sampleEmployees: Employee[] = [
-  { id: 1, name: 'Andi Pratama', email: 'andi@example.test', birthDate: '1998-04-21', division: 'Engineering', position: 'Software Engineer', workStart: '08:00', workEnd: '17:00' },
-  { id: 2, name: 'Nadia Putri', email: 'nadia@example.test', birthDate: '1997-08-12', division: 'Finance', position: 'Finance Staff', workStart: '08:00', workEnd: '17:00' },
-  { id: 3, name: 'Rizky Mahendra', email: 'rizky@example.test', birthDate: '2000-01-05', division: 'Operations', position: 'Operations Staff', workStart: '09:00', workEnd: '18:00' },
-  { id: 4, name: 'Siti Rahma', email: 'siti@example.test', birthDate: '1996-11-17', division: 'Human Resources', position: 'HR Staff', workStart: '08:00', workEnd: '17:00' },
-];

@@ -26,9 +26,9 @@ export default function AttendanceStatus({ records, status, busy, onCheckIn, onC
     return () => window.clearInterval(timer);
   }, [checkOutAvailableAt]);
 
-  const remainingMs = checkOutAvailableAt === null
-    ? 0
-    : Math.max(0, checkOutAvailableAt - now);
+  const remainingMs = activeAttendance
+    ? Math.max(0, activeAttendance.workDurationMs - Math.max(0, now - activeAttendance.checkInAtMs))
+    : 0;
   const disabled = status !== 'ready' || busy || remainingMs > 0;
   const buttonLabel = activeAttendance ? 'Check Out' : 'Check In';
   const placeholder = status === 'loading' ? 'Loading…' : 'Unavailable';

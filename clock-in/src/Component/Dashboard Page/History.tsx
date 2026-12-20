@@ -1,5 +1,6 @@
 import { formatAttendanceDate, formatAttendanceTime, formatCheckOut } from '../../lib/attendance';
 import type { AttendanceRecord } from '../../lib/attendance';
+import AttendancePhotoButton from './AttendancePhotoButton';
 
 type HistoryProps = {
   records: AttendanceRecord[];
@@ -27,7 +28,7 @@ export default function History({ records, status }: HistoryProps) {
           {records.map((record) => (
             <li
               key={record.id}
-              className="grid gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:p-4"
+              className="grid gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center sm:p-4"
             >
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
@@ -44,6 +45,7 @@ export default function History({ records, status }: HistoryProps) {
                   <dd className="mt-1 font-medium text-neutral-900">{formatCheckOut(record)}</dd>
                 </div>
               </dl>
+              {record.hasPhoto && <div className="justify-self-start pl-5 sm:justify-self-end sm:pl-0"><AttendancePhotoButton record={record} /></div>}
             </li>
           ))}
         </ul>

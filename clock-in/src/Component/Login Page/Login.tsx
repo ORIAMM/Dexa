@@ -45,7 +45,7 @@ export default function Login() {
       <header className="flex min-h-[148px] items-center justify-center border-b border-primary/25 px-6 py-8">
         <h1
           id="login-title"
-          className="m-0! text-center text-[24px]! font-semibold! tracking-normal! text-primary!"
+          className="m-0! text-center text-[50px]! font-semibold! tracking-normal! text-primary!"
         >
           Clock In
         </h1>
